@@ -162,7 +162,7 @@ const TrialState = { tab: 0, caseId: null };  // 当前查看的审级索引：0
 function caseStages(c){
   const t = c.trial || {};
   const list = [{
-    level: '一审', no: t.no || c.no,
+    level: t.level || '一审', no: t.no || c.no,
     court: t.court || c.court, tribunal: t.tribunal, judge: t.judge, judgePhone: t.judgePhone,
     clerk: t.clerk, clerkPhone: t.clerkPhone, filedAt: t.filedAt || c.filedAt, note: t.note
   }];
@@ -336,7 +336,7 @@ Actions['stage.edit'] = el => {
       { key: 'note', label: '备注 / 要点', type: 'textarea', rows: 2, full: true }
     ],
     values: {
-      level: s.level === '一审' ? s.level : (s.level || '二审'),
+      level: s.level || '一审',
       no: s.no === '—' ? '' : s.no,
       court: s.court, tribunal: s.tribunal, judge: s.judge, judgePhone: s.judgePhone,
       clerk: s.clerk, clerkPhone: s.clerkPhone, filedAt: s.filedAt, note: s.note
