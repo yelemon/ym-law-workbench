@@ -91,7 +91,9 @@ function buildReminders(){
   const hours = db.advisories.reduce((s,a)=>s+a.services.filter(x=>x.date.startsWith(today.slice(0,7))).reduce((t,x)=>t+x.duration,0),0);
   if (hours > 0) out.push({ rank: 90, cls: '', icon: '⏱', t: `本月顾问服务累计 ${hours.toFixed(1)} 小时`, s: '可在顾问单位页一键导出年度报告', act: 'go.advisory' });
 
-  return out.sort((a,b) => a.rank - b.rank).slice(0, 6);
+  out.forEach(r => { r.key = r.act + '|' + (r.id || '') + '|' + r.date + '|' + r.t; });
+  const dismissed = Store.db.dismissedReminders || [];
+  return out.sort((a,b) => a.rank - b.rank).filter(r => dismissed.indexOf(r.key) < 0).slice(0, 6);
 }
 
 /* ---------- 首页 ---------- */
@@ -187,6 +189,7 @@ Pages.home = {
               <div class="rem" data-act="${r.act}" ${r.id?`data-id="${r.id}"`:''} ${r.date?`data-date="${r.date}"`:''} style="cursor:pointer">
                 <div class="rem-ico ${r.cls}">${r.icon}</div>
                 <div class="grow"><div class="rem-t">${UI.esc(r.t)}</div><div class="rem-s">${UI.esc(r.s)}</div></div>
+                <button class="row-act del" data-act="home.remind.dismiss" data-key="${UI.esc(r.key)}" title="忽略此提醒（可在设置恢复）" style="color:#C79A88;flex:0 0 auto">✕</button>
               </div>`).join('') : `<div class="empty">暂无提醒，安心办案</div>`}
           </div>
 
@@ -197,6 +200,7 @@ Pages.home = {
               <div class="rem">
                 <div class="rem-ico green">✓</div>
                 <div class="grow"><div class="rem-t">${UI.esc(a.title)}</div><div class="rem-s">${UI.esc(a.detail||'')}</div></div>
+                <button class="row-act del" data-act="home.ach.del" data-id="${a.id}" title="删除此成果" style="color:#C79A88;flex:0 0 auto">✕</button>
               </div>`).join('') : `
               <div class="rem"><div class="rem-ico">✓</div><div class="grow">
                 <div class="rem-t">完成任务 ${doneCount} 项</div><div class="rem-s">核心工作 ${s.focusDone}/3 已完成</div></div></div>
@@ -295,6 +299,22 @@ Actions['home.focus.del'] = el => {
     if (!ok) return;
     Store.remove('focus', f.id);
     App.render(); UI.toast('核心工作已删除');
+  });
+};
+
+Actions['home.remind.dismiss'] = el => {
+  if (!Store.db.dismissedReminders) Store.db.dismissedReminders = [];
+  const key = el.dataset.key;
+  if (key && Store.db.dismissedReminders.indexOf(key) < 0) Store.db.dismissedReminders.push(key);
+  Store.save(); App.render(); UI.toast('已忽略这条提醒，可在设置中心恢复');
+};
+Actions['home.ach.del'] = el => {
+  const a = Store.db.achievements.find(x => x.id === el.dataset.id);
+  if (!a) return;
+  UI.confirm('删除工作成果', `确定删除成果「${UI.esc(a.title)}」吗？此操作不可撤销。`, '确认删除', true).then(ok => {
+    if (!ok) return;
+    Store.remove('achievements', a.id);
+    App.render(); UI.toast('成果已删除');
   });
 };
 
