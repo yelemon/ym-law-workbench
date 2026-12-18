@@ -268,6 +268,7 @@ Actions['cal.day'] = el => {
         <div class="rem-ico" style="background:${EV_COLOR[e.type]}18;color:${EV_COLOR[e.type]}">${EV_ICON[e.type]}</div>
         <div class="grow"><div class="rem-t">${UI.esc(e.title)}</div>
           <div class="rem-s">${e.type} · ${e.time||''} · ${UI.esc(e.place||'')}</div></div>
+        <button class="row-act del" data-act="event.del" data-id="${e.id}" title="删除此事项" style="color:#C79A88;flex:0 0 auto">✕</button>
       </div>`).join('') : '<div class="empty" style="padding:18px">当日无开庭 / 保全 / 期限事项</div>'}
     ${tasks.length ? `<div class="divider"></div><div class="sub" style="margin-bottom:8px">当日待办</div>
       ${tasks.map(t=>`<div class="row" style="font-size:12.5px;padding:5px 0"><span class="tick ${t.done?'on':''}" data-act="home.task.toggle" data-id="${t.id}">✓</span><span class="${t.done?'muted':''}" style="${t.done?'text-decoration:line-through':''}">${UI.esc(t.title)}</span></div>`).join('')}` : ''}
