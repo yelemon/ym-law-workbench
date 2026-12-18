@@ -83,6 +83,7 @@ Pages.settings = {
             <div class="divider"></div>
             <button class="btn ghost block" style="margin-bottom:8px" data-act="settings.export">⬇ 导出全部数据（JSON 备份）</button>
             <button class="btn ghost block" style="margin-bottom:8px" data-act="settings.import">⬆ 导入数据备份</button>
+            ${(db.dismissedReminders && db.dismissedReminders.length) ? `<button class="btn ghost block" style="margin-bottom:8px" data-act="settings.restoreReminders">↩ 恢复已忽略的提醒（${db.dismissedReminders.length}）</button>` : ''}
             <button class="btn ghost block danger" data-act="settings.reset">重置为示例数据</button>
           </div>
 
@@ -139,6 +140,11 @@ Actions['settings.import'] = () => {
     r.readAsText(file);
   };
   input.click();
+};
+Actions['settings.restoreReminders'] = () => {
+  const n = (Store.db.dismissedReminders || []).length;
+  Store.db.dismissedReminders = [];
+  Store.save(); App.render(); UI.toast(`已恢复 ${n} 条提醒`);
 };
 Actions['settings.reset'] = () => {
   UI.confirm('重置数据', '这会清空当前所有记录并恢复示例数据，确定继续吗？建议先导出备份。', '确认重置', true).then(ok => {
