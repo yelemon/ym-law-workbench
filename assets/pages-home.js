@@ -136,6 +136,7 @@ Pages.home = {
               <span class="fc-no">0${i+1}</span>
               ${f.tag ? `<span class="tag" style="margin-left:2px">${UI.esc(f.tag)}</span>` : ''}
               <div class="tick ${f.done?'on':''}" style="margin-left:auto" data-act="home.focus.toggle" data-id="${f.id}">✓</div>
+              <button class="row-act del" data-act="home.focus.del" data-id="${f.id}" title="删除核心工作" style="color:#C79A88;flex:0 0 auto">✕</button>
             </div>
             <div class="fc-text">${UI.esc(f.text)}</div>
             <div class="fc-foot">${f.note ? '📌 ' + UI.esc(f.note) : '点击补充备注 / 修改'}</div>
@@ -287,6 +288,15 @@ Actions['home.focus.edit'] = el => {
   openFocusForm(f);
 };
 Actions['home.focus.add'] = () => openFocusForm(null);
+Actions['home.focus.del'] = el => {
+  const f = Store.db.focus.find(x => x.id === el.dataset.id);
+  if (!f) return;
+  UI.confirm('删除核心工作', `确定删除核心工作「${UI.esc(f.text)}」吗？此操作不可撤销。`, '确认删除', true).then(ok => {
+    if (!ok) return;
+    Store.remove('focus', f.id);
+    App.render(); UI.toast('核心工作已删除');
+  });
+};
 
 function openFocusForm(f){
   UI.form({
