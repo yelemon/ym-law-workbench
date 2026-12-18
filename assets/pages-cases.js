@@ -12,7 +12,7 @@ Pages.cases = {
     const amount = open.reduce((s,c) => s + (c.amount || 0), 0);
     const upcoming = db.cases.filter(c => c.deadline && UI.daysUntil(c.deadline) >= 0 && UI.daysUntil(c.deadline) <= 10);
     const types = ['全部','民商事诉讼','非诉','顾问'];
-    const stages = ['全部','立案准备','一审审理中','举证期限内','仲裁阶段','二审上诉期','履行中','已结案'];
+    const stages = ['全部','立案准备','一审审理中','举证期限内','仲裁阶段','二审上诉期','二审审理中','再审审理中','履行中','已结案'];
     const f = this.filter;
     let list = db.cases.slice();
     if (f.type !== '全部') list = list.filter(c => c.type === f.type);
@@ -119,7 +119,7 @@ function openCaseForm(c){
       { key: 'no', label: '案号', type: 'text', placeholder: '（2026）粤0106民初XXXX号' },
       { key: 'cause', label: '案由', type: 'text', required: true },
       { key: 'type', label: '案件类型', type: 'select', options: ['民商事诉讼','非诉','顾问'] },
-      { key: 'stage', label: '当前阶段', type: 'select', options: ['立案准备','一审审理中','举证期限内','仲裁阶段','二审上诉期','执行阶段','履行中','已结案'] },
+      { key: 'stage', label: '当前阶段', type: 'select', options: ['立案准备','一审审理中','举证期限内','仲裁阶段','二审上诉期','二审审理中','再审审理中','执行阶段','履行中','已结案'] },
       { key: 'partyA', label: '原告 / 申请人', type: 'text', placeholder: '诉讼中的原告方' },
       { key: 'partyB', label: '被告 / 被申请人', type: 'text', placeholder: '诉讼中的被告方' },
       { key: 'clientParty', label: '委托人（我方）', type: 'text', full: true, placeholder: '我所代理的一方，可能是原告也可能是被告' },
