@@ -60,6 +60,7 @@ Pages.calendar = {
               <div class="rem-s">${UI.dateCN(e.date)} ${UI.weekday(e.date)} ${e.time||''} · ${UI.esc(e.place||'')}</div>
             </div>
             <span class="tag ${n<=3?'red':(n<=10?'gold':'grey')}" style="align-self:center">${UI.relDay(e.date)}</span>
+            <button class="row-act del" data-act="event.del" data-id="${e.id}" title="删除此事项" style="color:#C79A88;flex:0 0 auto">✕</button>
           </div>`;
         }).join('') : `<div class="empty">该类型下暂无事项</div>`}
         </div>
@@ -70,6 +71,16 @@ Pages.calendar = {
 
 Actions['cal.filter'] = el => { Pages.calendar.filter = el.dataset.v; App.render(); };
 Actions['event.add'] = el => openEventForm(null, '', el.dataset.case || '');
+Actions['event.del'] = el => {
+  const ev = Store.db.events.find(x => x.id === el.dataset.id);
+  if (!ev) return;
+  UI.confirm('删除日程事项', `确定删除「${UI.esc(ev.title)}」吗？此操作不可撤销。`, '确认删除', true).then(ok => {
+    if (!ok) return;
+    Store.remove('events', ev.id);
+    document.querySelectorAll('.modal-mask').forEach(m => m.remove());
+    App.render(); UI.toast('日程事项已删除');
+  });
+};
 
 function openEventForm(ev, date, caseId){
   const db = Store.db;
