@@ -28,8 +28,15 @@ const UI = (() => {
       </div>`;
     root().appendChild(mask);
     const close = () => { mask.style.transition = 'opacity .18s'; mask.style.opacity = 0; setTimeout(() => mask.remove(), 180); };
+    // 只有在遮罩上按下且在遮罩上松开（真正点击遮罩）才关闭；
+    // 从弹窗内容里开始框选文字、松手滑到遮罩上的，不误关。
+    let downOnMask = false;
+    mask.addEventListener('mousedown', e => { downOnMask = (e.target === mask); });
     mask.addEventListener('click', e => {
-      if (e.target === mask || e.target.hasAttribute('data-close')) close();
+      const closeBtn = e.target.closest && e.target.closest('[data-close]');
+      if (closeBtn) { close(); return; }               // 右上角 ✕ 始终可关闭
+      if (downOnMask && e.target === mask) close();    // 点遮罩关闭
+      downOnMask = false;                              // 重置，避免残留状态
     });
     document.addEventListener('keydown', function onKey(e){
       if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onKey); }
